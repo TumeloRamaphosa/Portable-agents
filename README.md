@@ -42,6 +42,8 @@ open mission-control/index.html
 |------|--------------|
 | `PLAN.md` | The live integration plan — phases, blockers, counterparties, decision log |
 | `mission-control/` | The operator console. Single file, role-switched, offline-capable |
+| `apps/studex-studio/` | Schpielberg Studex Studio — content rooms, coding station, showtime calling |
+| `agents/schpielberg/` | Studex Studio product spec |
 | `docs/` | Investment thesis, SA data centre research, device spec, consulting practice |
 | `engine/` | Deal-scoring engine — multi-agent analysis over the pipeline |
 | `outbound/` | Email drafts staged for AgentMail. Nothing sends automatically |
