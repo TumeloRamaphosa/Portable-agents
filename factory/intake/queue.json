@@ -160,6 +160,16 @@
       "policy": ["production_secret"],
       "status": "queued",
       "createdAt": "2026-11-20T17:20:00+01:00"
+    },
+    {
+      "id": "ZTE-017",
+      "title": "Phone dev: Claude + Ollama + VS Code (AbuZar stack)",
+      "ownerBot": "GROK-ARCH",
+      "playbookHint": "docs/CLAUDE_OLLAMA_VSCODE_PHONE.md + phone-claude-ollama-vscode-setup.sh + claude-ollama-vscode-phone.md.example",
+      "verification": "ollama tags API OK; code-server on :8080; claude answers via local model; optional Herdr pane",
+      "policy": [],
+      "status": "queued",
+      "createdAt": "2026-12-12T14:00:00+01:00"
     }
   ]
 }

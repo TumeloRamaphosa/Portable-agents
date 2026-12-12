@@ -101,6 +101,8 @@ npm run fleet:connect -- --soft-fail
 
 **Claude Code (`claude` command):** not in git. **Termux / Linux on phone:** from `Portable-agents` run `bash scripts/termux-claude-setup.sh`, then `source ~/.bashrc` and `claude auth login`. If install fails (ARM), use **Hermes** app and run Claude on Mac/MSI. **MSI / WSL / Mac:** `./scripts/install-claude-cli.sh`.
 
+**Free local stack (Ollama + Claude + VS Code on phone):** [CLAUDE_OLLAMA_VSCODE_PHONE.md](./CLAUDE_OLLAMA_VSCODE_PHONE.md) — adapted from [AbuZar-Ansarii/Claude-Ollama-VScode](https://github.com/AbuZar-Ansarii/Claude-Ollama-VScode). ZTE-017.
+
 ### Android — Termux as phone “work OS”
 
 On the phone (Termux):
