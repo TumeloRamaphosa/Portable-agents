@@ -1,0 +1,31 @@
+---
+herdr-workspace: phone-dev
+---
+
+# Phone dev stack — Ollama + Claude + VS Code (ZTE-017)
+
+Upstream: [Claude-Ollama-VScode](https://github.com/AbuZar-Ansarii/Claude-Ollama-VScode) · Studex: `docs/CLAUDE_OLLAMA_VSCODE_PHONE.md`
+
+## One-time
+
+- [ ] Termux from F-Droid · `bash scripts/phone-claude-ollama-vscode-setup.sh --termux`
+- [ ] `proot-distro install ubuntu`
+- [ ] Inside ubuntu: clone Portable-agents · `--ubuntu` setup
+- [ ] `ollama pull qwen2.5:3b` (or model that fits RAM)
+
+## Daily session
+
+- [ ] Termux: `bash scripts/phone-ollama-serve.sh` (leave running)
+- [ ] `proot-distro login ubuntu`
+- [ ] `code-server --auth none --bind-addr 127.0.0.1:8080 &`
+- [ ] `source ~/.bashrc` · `claude --model $STUDEX_CLAUDE_MODEL`
+- [ ] Optional Herdr: `herdr` pane **claude**
+
+## Studex mesh
+
+- [ ] Tailscale · `phone-termux-bootstrap.sh` PASS
+- [ ] Or MSI Ollama: `ANTHROPIC_BASE_URL=http://msi-gpu:11434`
+
+## Done
+
+- [ ] Mark ZTE-017 verified in `factory/intake/queue.json`
