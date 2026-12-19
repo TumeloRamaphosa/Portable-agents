@@ -8,12 +8,16 @@ company room, and serves the rooms three ways:
   GET  /rooms          JSON for the web rooms page and the Obsidian plugin
   GET  /               the web rooms page
   POST /relay/report   relays push here (one token per computer)
+  GET  /herdr/         the Herdr command center app (phone and desktop)
   /mcp                 MCP tools for agents: rooms_list, room_get, agent_find
+                       (needs "Authorization: Bearer <STUDEX_AGENT_TOKEN>")
 
 Environment:
   STUDEX_RELAY_TOKENS  "meat-desk:<token>,markets-desk:<token>,..."  (required)
   STUDEX_VIEW_TOKEN    optional; when set, /rooms and / need ?key=<token>
                        or "Authorization: Bearer <token>"
+  STUDEX_AGENT_TOKEN   token agents use on /mcp; while unset, /mcp refuses everyone
+  HOST                 default 127.0.0.1 (publish it with `tailscale serve`)
   STUDEX_ROOMS_FILE    default ../rooms.json
   STUDEX_DB            default ./rooms.sqlite3
   PORT                 default 8787
@@ -28,7 +32,8 @@ from pathlib import Path
 
 from fastmcp import FastMCP
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
+from starlette.middleware import Middleware
+from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
 HERE = Path(__file__).resolve().parent
 ROOMS_FILE = Path(os.environ.get("STUDEX_ROOMS_FILE", HERE.parent / "rooms.json"))
@@ -49,6 +54,7 @@ def parse_tokens(raw):
 
 RELAY_TOKENS = parse_tokens(os.environ.get("STUDEX_RELAY_TOKENS"))
 VIEW_TOKEN = os.environ.get("STUDEX_VIEW_TOKEN", "")
+AGENT_TOKEN = os.environ.get("STUDEX_AGENT_TOKEN", "")
 
 # ------------------------------------------------------------------ store ----
 
@@ -230,6 +236,38 @@ async def media(request: Request):
     return FileResponse(target, headers={"Cache-Control": "public, max-age=86400"})
 
 
+HERDR_DIR = (HERE.parent / "web" / "herdr").resolve()
+
+
+@mcp.custom_route("/herdr", methods=["GET"])
+async def herdr_redirect(request: Request):
+    return RedirectResponse("/herdr/" + (f"?{request.url.query}" if request.url.query else ""))
+
+
+@mcp.custom_route("/herdr/{path:path}", methods=["GET"])
+async def herdr_app(request: Request):
+    """The command center app. Only its own files under web/herdr are served."""
+    target = (HERDR_DIR / (request.path_params["path"] or "index.html")).resolve()
+    if not target.is_relative_to(HERDR_DIR) or not target.is_file():
+        return PlainTextResponse("not found", status_code=404)
+    return FileResponse(target, headers={"Cache-Control": "no-cache"})
+
+
+class McpAuth:
+    """Agents must send STUDEX_AGENT_TOKEN to use /mcp."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].startswith("/mcp"):
+            given = _bearer(Request(scope))
+            if not AGENT_TOKEN or not hmac.compare_digest(given.encode(), AGENT_TOKEN.encode()):
+                await JSONResponse({"error": "agent token required"}, status_code=401)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
 @mcp.custom_route("/healthz", methods=["GET"])
 async def healthz(request: Request):
     return PlainTextResponse("ok")
@@ -269,4 +307,5 @@ def agent_find(name: str) -> list[dict]:
 if __name__ == "__main__":
     if not RELAY_TOKENS:
         raise SystemExit("Set STUDEX_RELAY_TOKENS, e.g. meat-desk:$(openssl rand -hex 24)")
-    mcp.run(transport="http", host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8787")))
+    mcp.run(transport="http", host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8787")),
+            middleware=[Middleware(McpAuth)])
