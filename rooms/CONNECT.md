@@ -43,8 +43,13 @@ Merge this into `~/.gemini/config/mcp_config.json` (the global file, so the toke
 }
 ```
 
-This lets Antigravity ask who is doing what. To make Antigravity itself appear as an agent in the app,
-run its CLI inside a herdr pane on a machine that has the relay.
+This lets Antigravity ask who is doing what, and report to StudBot with the `notify` tool. An agent that
+notifies appears in the app as a pixel bot for 30 minutes. Add this to its rules so it does so on its own:
+
+> When you finish a task, get stuck, or need a decision, call `notify` on studex-rooms with your name,
+> app "antigravity" and one short sentence. Set needs_you to true when you are waiting on Tumelo.
+
+To show it all the time, run its CLI inside a herdr pane on a machine that has the relay.
 
 ## 4. Orca
 

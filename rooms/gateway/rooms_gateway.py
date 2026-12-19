@@ -9,7 +9,7 @@ company room, and serves the rooms three ways:
   GET  /               the web rooms page
   POST /relay/report   relays push here (one token per computer)
   GET  /herdr/         the Herdr command center app (phone and desktop)
-  /mcp                 MCP tools for agents: rooms_list, room_get, agent_find
+  /mcp                 MCP tools for agents: rooms_list, room_get, agent_find, notify
                        (needs "Authorization: Bearer <STUDEX_AGENT_TOKEN>")
 
 Environment:
@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS agent_state (
 CREATE TABLE IF NOT EXISTS events (
   ts REAL, computer TEXT, agent TEXT, workspace TEXT, status TEXT);
 CREATE INDEX IF NOT EXISTS events_ts ON events(ts);
+CREATE TABLE IF NOT EXISTS notices (
+  id INTEGER PRIMARY KEY, ts REAL, agent TEXT, app TEXT, message TEXT, needs_you INTEGER);
 """)
 
 
@@ -129,6 +131,8 @@ def snapshot():
     with _lock:
         comps = _db.execute("SELECT id, hostname, last_seen, report FROM computers").fetchall()
         since = dict(_db.execute("SELECT key, since FROM agent_state").fetchall())
+        notes = _db.execute("SELECT id, ts, agent, app, message, needs_you FROM notices WHERE ts > ? "
+                            "ORDER BY id DESC LIMIT 20", (now - 86400,)).fetchall()
 
     computers, buckets = {}, {r["id"]: [] for r in rooms_cfg}
     buckets["unassigned"] = []
@@ -169,7 +173,9 @@ def snapshot():
                          "last_seen": live and live["last_seen"], "hostname": live and live["hostname"]},
             "agents": agents, "counts": counts(agents),
         })
-    return {"generated": now, "rooms": rooms,
+    notices = [{"id": n[0], "ts": n[1], "agent": n[2], "app": n[3], "message": n[4], "needs_you": bool(n[5])}
+               for n in notes]
+    return {"generated": now, "rooms": rooms, "notices": notices,
             "unassigned": {"agents": buckets["unassigned"], "counts": counts(buckets["unassigned"])},
             "computers": sorted(computers.values(), key=lambda c: c["id"])}
 
@@ -302,6 +308,22 @@ def agent_find(name: str) -> list[dict]:
             if q in (a["name"] or "").lower() or q in (a["tool"] or "").lower():
                 hits.append({"room": r["id"], **a})
     return hits
+
+
+@mcp.tool
+def notify(agent: str, message: str, app: str = "", needs_you: bool = False) -> dict:
+    """Tell Tumelo something through StudBot in the Studex-Droid app. Use it when you finish, get stuck, or need a
+    decision (needs_you=true). agent is your name, app is where you run (for example antigravity). One short sentence.
+    Never include passwords, keys or client details."""
+    agent, message, app = agent.strip()[:40], message.strip()[:280], app.strip()[:40]
+    if not agent or not message:
+        return {"error": "agent and message are required"}
+    with _lock:
+        _db.execute("INSERT INTO notices (ts, agent, app, message, needs_you) VALUES (?,?,?,?,?)",
+                    (time.time(), agent, app, message, int(needs_you)))
+        _db.execute("DELETE FROM notices WHERE id <= (SELECT MAX(id) FROM notices) - 500")
+        _db.commit()
+    return {"ok": True}
 
 
 if __name__ == "__main__":

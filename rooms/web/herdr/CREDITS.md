@@ -1,2 +1,2 @@
 - Pixel characters and furniture: pixel-agents-hq/pixel-agents (MIT)
-- Type: Geologica and Martian Mono (SIL Open Font License 1.1), the faces Ryoku uses
+- Type: Bebas Neue and Space Mono (SIL Open Font License 1.1), matching Ryoku
