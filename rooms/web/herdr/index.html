@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Studex-Droid</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.STUDEX_GATEWAY = true;</script>
 <script src="./support.js"></script>
@@ -86,7 +87,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outl
   <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 12px;border-bottom:2px solid #4d3e35">
     <div style="display:flex;align-items:center;gap:9px"><div class="seal" role="img" aria-label="Studex logo" style="width:42px;height:42px;flex:none;border-radius:50%;box-shadow:0 0 14px rgba(255,170,40,.5)"></div>
     <div style="display:flex;flex-direction:column;gap:2px">
-      <span style="font:800 24px/1 'Geologica';letter-spacing:.5px;color:#FFB52E;animation:hglitch 4s steps(1) infinite">STUDEX</span>
+      <span style="font:800 20px/1 'Geologica';letter-spacing:0;white-space:nowrap;color:#FFB52E;animation:hglitch 4s steps(1) infinite">STUDEX-DROID</span>
       <span style="font:500 11px 'Geologica';letter-spacing:1px;color:#A8978A">{{ srcLine }}</span>
     </div></div>
     <div style="display:flex;gap:6px">
@@ -113,7 +114,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outl
       <section aria-label="Agent monitor" style="border:2px solid #A8650F;background:radial-gradient(circle at 24% 30%,#2a1605,#080605 62%);overflow:hidden;box-shadow:0 0 22px rgba(255,181,46,.2)">
         <div style="display:flex;align-items:center;min-height:150px">
           <div class="bfl" style="position:relative;width:176px;height:144px;flex:none" role="img" aria-label="StudBot"><div class="bot" style="position:absolute;inset:0"></div><div class="eye" style="position:absolute;left:40.4%;top:40%;width:5%;height:8.4%;background:#0a0705;border-radius:4px"></div><div class="eye" style="position:absolute;left:58.6%;top:40%;width:5%;height:8.4%;background:#0a0705;border-radius:4px"></div></div>
-          <div style="flex:1;min-width:0;padding:12px 12px 12px 0;display:flex;flex-direction:column;gap:7px"><span style="font:800 19px/1.2 'Geologica';color:#FFF3D6">{{ hello }}</span><span style="font:500 13px/1.45 'Geologica';color:#D9CAB8">{{ monLine }}</span></div>
+          <div style="flex:1;min-width:0;padding:12px 12px 12px 0;display:flex;flex-direction:column;gap:7px"><span style="font:800 19px/1.2 'Geologica';color:#FFF3D6">{{ hello }}</span><time style="font:700 14px 'Geologica';color:#FFB52E">{{ today }}</time><span style="font:500 13px/1.45 'Geologica';color:#D9CAB8">{{ monLine }}</span></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat({{ monCols }},minmax(0,1fr));gap:2px;background:#3a2410;border-top:2px solid #A8650F">
           <sc-for list="{{ panes }}" as="p" hint-placeholder-count="8"><button onClick="{{ p.open }}" aria-label="{{ p.aria }}" style="position:relative;height:104px;padding:0;border:none;background:linear-gradient({{ p.wallBg }} 46%,{{ p.floorA }} 46%);overflow:hidden;cursor:pointer;color:#FFF3D6"><div class="x2" style="position:absolute;left:50%;margin-left:-16px;bottom:34px"><div class="{{ p.sprNow }}"></div></div><div style="position:absolute;left:0;right:0;bottom:0;height:34px;padding:3px 2px;background:#100a08;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:1px"><span style="font:700 11px/1.2 'Geologica';color:{{ p.wall }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.label }}</span><span style="font:500 11px/1.2 'Geologica';color:{{ p.dot }}">{{ p.stateLow }}</span></div></button></sc-for>
@@ -775,6 +776,7 @@ class Component extends DCLogic {
       hasNeeds: !!needsTask && s.tab !== 'station' && s.tab !== 'tasks', needsLabel: needsTask ? `${needsTask.agent.toUpperCase()}: ${needsTask.question}` : '', goNeeds: () => this.setState({ tab: 'tasks' }),
       sh: { w: W ? 'min(1320px, calc(100vw - 48px))' : P ? '100%' : '390px', h: P ? '100dvh' : W ? 'min(900px, calc(100vh - 48px))' : '844px', pad: P ? '0' : W ? '24px' : '40px 16px', r: P ? '0' : W ? '18px' : '52px', r2: P ? '0' : W ? '12px' : '42px', p: P ? '0' : W ? '6px' : '11px', bar: W || P ? '0px' : '46px', side: W ? '470px' : '0', page: W ? '470px' : '100%', line: W ? '2px solid #7a5a35' : 'none', back: W ? 'none' : 'block' },
       hello: `${H < 12 ? 'Good morning' : H < 18 ? 'Good afternoon' : 'Good evening'}, Tumelo`,
+      today: new Date().toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Johannesburg' }),
       monLine: `${rooms.length - off.length} of ${rooms.length} agents online. ${need.length ? need.length + (need.length > 1 ? ' need you.' : ' needs you.') : 'Nobody is waiting on you.'}`,
       monCols: W ? Math.min(8, Math.max(4, rooms.length)) : 4, botCols: W ? 3 : 2, srcLine: s.live ? 'Live from your gateway' : s.gateErr ? 'Gateway: ' + s.gateErr : 'Sample data', st2: s.live ? '–' : '145ms', st3: s.live ? '–' : '+23%',
       noteLine: raw.length ? raw.length + ' open' : 'All clear',
